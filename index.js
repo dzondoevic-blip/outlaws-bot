@@ -114,25 +114,36 @@ client.on('interactionCreate', async interaction => {
 
 cron.schedule('* * * * *', async () => {
     const now = new Date();
+    // Dodajemo 2 sata jer je server verovatno u UTC a mi smo u Srbiji (UTC+2)
+    now.setHours(now.getHours() + 2); 
+    
     const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     
+    console.log(`Provera eventova... Trenutno vreme: ${timeStr}`); // Ovo će ti reći da li se vreme poklapa
+    
     for (const [id, event] of Object.entries(activeEvents)) {
+        console.log(`Poređenje: ${event.time} === ${timeStr}`);
         if (event.time === timeStr) {
-            const guild = await client.guilds.fetch(GUILD_ID);
-            const vc = await guild.channels.create({ name: `🎮-${event.game}-Soba`, type: 2 });
-            
-            const chan = await client.channels.fetch(event.channelId);
-            await chan.send(`🚨 **Vreme je!** <@${event.creator}>, pravac u ${vc.name}!`);
+            try {
+                const guild = await client.guilds.fetch(GUILD_ID);
+                const vc = await guild.channels.create({ 
+                    name: `🎮-${event.game}-Soba`, 
+                    type: 2 // 2 = GUILD_VOICE
+                });
+                
+                const chan = await client.channels.fetch(event.channelId);
+                await chan.send(`🚨 **Vreme je!** <@${event.creator}>, pravac u ${vc.name}!`);
 
-            for (const userId of event.participants) {
-                try {
-                    const member = await guild.members.fetch(userId);
-                    if (member.voice.channel) await member.voice.setChannel(vc);
-                } catch (e) { console.error(e); }
-            }
-            delete activeEvents[id];
+                for (const userId of event.participants) {
+                    try {
+                        const member = await guild.members.fetch(userId);
+                        if (member.voice.channel) await member.voice.setChannel(vc);
+                    } catch (e) { console.error('Ne mogu da prebacim člana:', e); }
+                }
+                delete activeEvents[eventId]; // Ovo ispravljeno
+            } catch (e) { console.error('Greška pri kreiranju sobe:', e); }
         }
     }
-});
+}););
 
 client.login(TOKEN);

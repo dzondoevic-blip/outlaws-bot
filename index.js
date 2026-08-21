@@ -11,9 +11,9 @@ const {
 } = require('discord.js');
 const cron = require('node-cron');
 
-// DIREKTNO UNESI SVOJE PODATKE OVDE:
-const TOKEN = 'TVOJ_DISCORD_TOKEN';
-const GUILD_ID = 'TVOJ_GUILD_ID';
+require('dotenv').config();
+const TOKEN = process.env.DISCORD_TOKEN;
+const GUILD_ID = process.env.DISCORD_GUILD_ID;
 
 const client = new Client({
     intents: [

@@ -144,6 +144,6 @@ cron.schedule('* * * * *', async () => {
             } catch (e) { console.error('Greška pri kreiranju sobe:', e); }
         }
     }
-}););
+});
 
 client.login(TOKEN);
